@@ -564,9 +564,14 @@ button.tile.live { animation: ember 2.6s ease-in-out infinite; }
       try {
         if (n === 'dictation') return dictation();
         if (n === 'downloads') return dlApi;
-        if (n === 'db' || n === 'user' || n === 'room') { await ctx(); return { db: dbApi, user: userApi, room: roomApi }[n]; }
+        if (n === 'db' || n === 'user' || n === 'room') {
+          for (var t = 0; ; t++) {
+            try { await ctx(); break; } catch (e) { P = null; if (t >= 2) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); }
+          }
+          return { db: dbApi, user: userApi, room: roomApi }[n];
+        }
         return null;
-      } catch (e) { console.error(e); P = null; return null; }
+      } catch (e) { console.error(e); window.__fbErr = (e && (e.code || e.message)) || String(e); P = null; return null; }
     }
   };
 })();
@@ -848,9 +853,9 @@ button.tile.live { animation: ember 2.6s ease-in-out infinite; }
     if (!(window.crypto && crypto.subtle)) { lockMsg('Is browser me encryption nahi chalta. Chrome ya Safari ka naya version use karo.'); return; }
     lockMsg('Jud raha hai…', false);
     [S.db, S.user] = await Promise.all([safeUse('db'), safeUse('user')]);
-    if (!S.db || !S.user) { lockMsg('Server se judna nahi ho paaya. Internet check karke dobara kholo.'); return; }
+    if (!S.db || !S.user) { lockMsg('Server se judna nahi ho paaya. Internet check karke dobara kholo. (' + (window.__fbErr || 'unknown') + ')'); return; }
     S.me = await S.user.me();
-    if (!S.me.id) { lockMsg('Server se judna nahi ho paaya. Internet check karke dobara kholo.'); return; }
+    if (!S.me.id) { lockMsg('Server se judna nahi ho paaya. Internet check karke dobara kholo. (' + (window.__fbErr || 'unknown') + ')'); return; }
     lockMsg('', false);
     $('#enter').disabled = false;
     safeUse('room').then(r => { S.roomNs = r; if (S.rid && !S.room) joinPresence(); });
